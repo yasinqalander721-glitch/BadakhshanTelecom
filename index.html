@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بدخشان تلکام</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f1f5f9;color:#16304c}
+header{background:#0756a5;color:white;padding:25px 18px;border-radius:0 0 25px 25px}
+h1{margin:0 0 10px}
+select,input,button{padding:12px;border-radius:9px;border:0}
+select{background:white}
+.balance,.panel,.item{background:white;color:#16304c;padding:18px;border-radius:15px;margin-top:15px}
+.balance strong{display:block;font-size:25px;margin-top:10px}
+main{padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{text-align:center;margin:0;box-shadow:0 2px 8px #0001}
+.item span{font-size:27px;display:block;margin-bottom:8px}
+input{border:1px solid #ccc;width:100%;margin:8px 0}
+button{background:#0874d1;color:white;width:100%;cursor:pointer}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h1 id="brand">بدخشان تلکام</h1>
+<select id="language" onchange="changeLanguage()">
+<option value="fa">دری</option>
+<option value="ps">پښتو</option>
+</select>
+</div>
+<p id="welcome">به خدمات مخابراتی بدخشان تلکام خوش آمدید</p>
+<div class="balance">
+<span id="balanceLabel">موجودی کیف پول نمایشی</span>
+<strong>۰ افغانی</strong>
+<small>نسخه آزمایشی</small>
+</div>
+</header>
+<main>
+<h2 id="services">خدمات ما</h2>
+<div class="grid">
+<div class="item"><span>📱</span><b id="s1">شارژ سیم‌کارت</b></div>
+<div class="item"><span>🌐</span><b id="s2">بسته‌های اینترنت</b></div>
+<div class="item"><span>💳</span><b id="s3">کیف پول</b></div>
+<div class="item"><span>🎮</span><b id="s4">بازی و خدمات دیجیتال</b></div>
+<div class="item"><span>📜</span><b id="s5">تاریخچه تراکنش‌ها</b></div>
+<div class="item"><span>☎️</span><b id="s6">پشتیبانی</b></div>
+</div>
+<div class="panel">
+<h3 id="formTitle">درخواست شارژ آزمایشی</h3>
+<label id="phoneLabel">شماره موبایل</label>
+<input id="phone" placeholder="شماره موبایل را وارد کنید">
+<label id="amountLabel">مبلغ به افغانی</label>
+<input id="amount" type="number" placeholder="مثلاً 100">
+<button id="submit" onclick="sendRequest()">ثبت درخواست</button>
+<p id="result"></p>
+</div>
+</main>
+<footer>بدخشان تلکام © ۲۰۲۶</footer>
+<script>
+const words={
+fa:["به خدمات مخابراتی بدخشان تلکام خوش آمدید","موجودی کیف پول نمایشی","خدمات ما","شارژ سیم‌کارت","بسته‌های اینترنت","کیف پول","بازی و خدمات دیجیتال","تاریخچه تراکنش‌ها","پشتیبانی","درخواست شارژ آزمایشی","شماره موبایل","مبلغ به افغانی","ثبت درخواست","این درخواست آزمایشی است؛ شارژ واقعی انجام نشد."],
+ps:["د بدخشان ټيليکام مخابراتي خدمتونو ته ښه راغلاست","د بټوې ننداریز بیلانس","زموږ خدمتونه","د سیم کارت چارج","د انټرنېټ بستې","بټوه","لوبې او ډیجیټلي خدمتونه","د راکړې ورکړې تاریخچه","ملاتړ","د ازمایښتي چارج غوښتنه","د موبایل شمېره","مبلغ په افغانیو","غوښتنه ثبت کړئ","دا ازمایښتي غوښتنه ده؛ اصلي چارج نه دی ترسره شوی."]
+};
+function changeLanguage(){
+let l=document.getElementById("language").value,w=words[l];
+document.documentElement.lang=l;
+["welcome","balanceLabel","services","s1","s2","s3","s4","s5","s6","formTitle","phoneLabel","amountLabel","submit"].forEach((id,i)=>document.getElementById(id).textContent=w[i]);
+document.getElementById("result").textContent="";
+}
+function sendRequest(){
+let p=document.getElementById("phone").value;
+let a=document.getElementById("amount").value;
+if(!p||!a||Number(a)<=0){alert("شماره و مبلغ معتبر وارد کنید");return;}
+document.getElementById("result").textContent=words[document.getElementById("language").value][13];
+}
+</script>
+</body>
+</html>
