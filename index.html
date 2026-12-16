@@ -14,7 +14,6 @@ header h2{margin:12px 0 5px}
 header p{margin:0;font-size:13px}
 .container{padding:16px;max-width:650px;margin:auto}
 .balance,.panel{background:white;padding:18px;border-radius:16px;margin-top:15px;box-shadow:0 4px 14px #0000000c}
-.balance{color:#18324d}
 .balance small{color:#718096}
 .balance strong{display:block;font-size:27px;margin:9px 0}
 h3{margin-top:24px}
@@ -33,7 +32,6 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:#0876c9;co
 .price{color:#0876c9;font-weight:bold;margin-top:7px}
 .notice{font-size:12px;color:#718096;line-height:1.9;margin-top:12px}
 .result{margin-top:13px;padding:12px;border-radius:10px;background:#e8f7ed;color:#176b36;line-height:1.9;display:none}
-.country-title{font-weight:bold;margin:5px 0 12px}
 footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 </style>
 </head>
@@ -50,7 +48,7 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <div class="balance">
 <small>موجودی کیف پول</small>
 <strong>۰ افغانی</strong>
-<small>نسخهٔ آزمایشی</small>
+<small>نسخه آزمایشی</small>
 </div>
 
 <h3>خدمات ما</h3>
@@ -65,7 +63,8 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 
 <h3>شارژ سیم‌کارت</h3>
 <div class="panel">
-<div class="country-title">🌍 انتخاب کشور</div>
+
+<label>انتخاب کشور</label>
 <select id="rechargeCountry" onchange="updateRecharge()">
 <option value="af">🇦🇫 افغانستان</option>
 <option value="ir">🇮🇷 ایران</option>
@@ -77,7 +76,7 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <label>شماره موبایل</label>
 <input id="rechargePhone" type="tel" placeholder="شماره موبایل">
 
-<label id="amountLabel">مبلغ شارژ به افغانی</label>
+<label id="amountLabel">مبلغ شارژ</label>
 <select id="rechargeAmount"></select>
 
 <button onclick="recharge()">ثبت درخواست شارژ</button>
@@ -87,7 +86,7 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <h3>بسته‌های اینترنت</h3>
 <div class="panel">
 
-<div class="country-title">🌍 انتخاب کشور</div>
+<label>انتخاب کشور</label>
 <select id="internetCountry" onchange="updateInternet()">
 <option value="af">🇦🇫 افغانستان</option>
 <option value="ir">🇮🇷 ایران</option>
@@ -111,7 +110,9 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <button onclick="buyPackage()">ثبت درخواست بسته</button>
 <div class="result" id="packageResult"></div>
 
-<p class="notice">توجه: تمام بسته‌ها و قیمت‌ها نمونهٔ آزمایشی هستند. فعال‌سازی واقعی اینترنت انجام نمی‌شود.</p>
+<p class="notice">
+توجه: حجم و قیمت بسته‌ها نمونه آزمایشی است. فعال‌سازی واقعی اینترنت انجام نمی‌شود.
+</p>
 </div>
 
 <footer>بدخشان تلکام © ۲۰۲۶</footer>
@@ -172,13 +173,9 @@ function currency(country){
 return country==="af"?"افغانی":"تومان";
 }
 
-function updateNetworks(country,selectId){
-const select=document.getElementById(selectId);
-select.innerHTML="";
-const first=document.createElement("option");
-first.value="";
-first.textContent="انتخاب شبکه";
-select.appendChild(first);
+function fillNetworks(country,id){
+const select=document.getElementById(id);
+select.innerHTML='<option value="">انتخاب شبکه</option>';
 
 networks[country].forEach(name=>{
 const option=document.createElement("option");
@@ -190,19 +187,19 @@ select.appendChild(option);
 
 function updateRecharge(){
 const country=document.getElementById("rechargeCountry").value;
-updateNetworks(country,"rechargeNetwork");
+fillNetworks(country,"rechargeNetwork");
 
 document.getElementById("amountLabel").textContent=
 "مبلغ شارژ به "+currency(country);
 
-const amountSelect=document.getElementById("rechargeAmount");
-amountSelect.innerHTML='<option value="">انتخاب مبلغ</option>';
+const select=document.getElementById("rechargeAmount");
+select.innerHTML='<option value="">انتخاب مبلغ</option>';
 
 amounts[country].forEach(amount=>{
 const option=document.createElement("option");
 option.value=amount;
 option.textContent=amount.toLocaleString("en-US")+" "+currency(country);
-amountSelect.appendChild(option);
+select.appendChild(option);
 });
 
 document.getElementById("rechargeResult").style.display="none";
@@ -210,10 +207,10 @@ document.getElementById("rechargeResult").style.display="none";
 
 function updateInternet(){
 const country=document.getElementById("internetCountry").value;
-updateNetworks(country,"internetNetwork");
-document.getElementById("packageResult").style.display="none";
+fillNetworks(country,"internetNetwork");
 selectedPackageIndex="";
 showPackages(currentType,document.querySelector(".tabs button.active"));
+document.getElementById("packageResult").style.display="none";
 }
 
 function recharge(){
@@ -224,21 +221,24 @@ const amount=document.getElementById("rechargeAmount").value;
 const result=document.getElementById("rechargeResult");
 
 if(!network||!phone||!amount){
-alert("لطفاً کشور، شبکه، شماره موبایل و مبلغ را انتخاب کنید.");
+alert("لطفاً شبکه، شماره موبایل و مبلغ را انتخاب کنید.");
 return;
 }
 
 result.style.display="block";
 result.textContent="درخواست آزمایشی ثبت شد. شارژ واقعی انجام نشد. ("+
-(country==="af"?"افغانستان":"ایران")+" - "+network+" - "+phone+
-" - "+Number(amount).toLocaleString("en-US")+" "+currency(country)+")";
+network+" - "+phone+" - "+
+Number(amount).toLocaleString("en-US")+" "+currency(country)+")";
 }
 
 function showPackages(type,button){
 currentType=type;
 selectedPackageIndex="";
 
-document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".tabs button").forEach(b=>{
+b.classList.remove("active");
+});
+
 if(button)button.classList.add("active");
 
 const country=document.getElementById("internetCountry").value;
@@ -265,7 +265,9 @@ div.appendChild(period);
 div.appendChild(price);
 
 div.onclick=()=>{
-document.querySelectorAll(".package").forEach(p=>p.classList.remove("selected"));
+document.querySelectorAll(".package").forEach(p=>{
+p.classList.remove("selected");
+});
 div.classList.add("selected");
 selectedPackageIndex=index;
 };
@@ -288,9 +290,9 @@ return;
 const item=packages[country][currentType][selectedPackageIndex];
 
 result.style.display="block";
-result.textContent="درخواست آزمایشی ثبت شد. بستهٔ واقعی فعال نشد. ("+
-(country==="af"?"افغانستان":"ایران")+" - "+network+" - "+phone+
-" - "+item.name+" - "+item.price.toLocaleString("en-US")+" "+currency(country)+")";
+result.textContent="درخواست آزمایشی ثبت شد. بسته واقعی فعال نشد. ("+
+network+" - "+phone+" - "+item.name+" - "+
+item.price.toLocaleString("en-US")+" "+currency(country)+")";
 }
 
 updateRecharge();
