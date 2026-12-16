@@ -3,74 +3,71 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>بدخشان تلکام</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#eef3f9;color:#18324d}
-header{background:linear-gradient(135deg,#063b78,#087bd1);color:white;padding:25px 20px 32px;border-radius:0 0 28px 28px}
-.top{display:flex;justify-content:space-between;align-items:center}
-.logo{width:48px;height:48px;background:white;color:#0874c9;border-radius:15px;display:grid;place-items:center;font-size:25px;font-weight:bold}
-h1{font-size:22px;margin:0}
-header p{font-size:13px}
-select,input{width:100%;padding:13px;border:1px solid #d5deea;border-radius:10px;background:white;font-size:15px;margin-top:8px}
-.language{width:auto;padding:9px}
-.balance,.panel,.item{background:white;border-radius:17px;padding:18px}
-.balance{color:#18324d;margin-top:20px;box-shadow:0 5px 15px #001b3b22}
+body{margin:0;background:#f1f5f9;color:#18324d;font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#0876c9,#123c78);color:white;padding:25px 18px 30px;border-radius:0 0 25px 25px}
+.logo{background:white;color:#0876c9;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:27px;font-weight:bold}
+header h2{margin:12px 0 5px}
+header p{margin:0;font-size:13px}
+.container{padding:16px;max-width:650px;margin:auto}
+.balance{background:white;color:#18324d;padding:18px;border-radius:17px;margin-top:-5px;box-shadow:0 5px 15px #001b3b22}
 .balance small{color:#718096}
 .balance strong{display:block;font-size:27px;margin:9px 0}
-main{padding:20px}
-h2{font-size:19px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{text-align:center;box-shadow:0 3px 12px #16304c0d}
-.item span{font-size:28px;display:block;margin-bottom:10px}
-.item b{font-size:13px}
-.panel{margin-top:20px;box-shadow:0 3px 12px #16304c0d}
-.panel h3{margin-top:0}
-label{display:block;margin-top:15px;font-size:14px;font-weight:bold}
-button{background:#0874ce;color:white;border:0;padding:14px;width:100%;border-radius:11px;font-size:15px;font-weight:bold;margin-top:17px}
-#result{font-size:13px;line-height:2;color:#0874ce}
-.note{font-size:12px;color:#718096;line-height:1.9}
-footer{text-align:center;padding:25px;color:#718096;font-size:12px}
+h3{margin-top:24px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.service{background:white;padding:17px 10px;border-radius:14px;text-align:center;box-shadow:0 3px 10px #0000000c;font-size:14px}
+.panel{background:white;padding:17px;border-radius:16px;margin-top:15px;box-shadow:0 3px 12px #0000000c}
+label{display:block;margin:13px 0 7px;font-size:14px}
+input,select{width:100%;padding:13px;border:1px solid #d5deea;border-radius:10px;font-size:15px;background:white}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#0876c9;color:white;font-size:15px;font-weight:bold;margin-top:15px}
+button:active{opacity:.8}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+.tabs button{margin:0;background:#e6eef7;color:#23415f;padding:11px 5px}
+.tabs button.active{background:#0876c9;color:white}
+.package{border:1px solid #dce5ef;border-radius:12px;padding:13px;margin:10px 0;cursor:pointer}
+.package.selected{border:2px solid #0876c9;background:#f0f8ff}
+.package strong{font-size:18px}
+.package small{display:block;color:#718096;margin-top:6px}
+.price{color:#0876c9;font-weight:bold;margin-top:7px}
+.notice{font-size:12px;color:#718096;line-height:1.8;margin-top:12px}
+.result{margin-top:13px;padding:12px;border-radius:10px;background:#e8f7ed;color:#176b36;line-height:1.8;display:none}
+footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 </style>
 </head>
 <body>
+
 <header>
-<div class="top">
-<div style="display:flex;align-items:center;gap:12px">
 <div class="logo">ب</div>
-<h1>بدخشان تلکام</h1>
-</div>
-<select class="language" id="language" onchange="changeLanguage()">
-<option value="fa">دری</option>
-<option value="ps">پښتو</option>
-</select>
-</div>
-<p id="welcome">به خدمات مخابراتی بدخشان تلکام خوش آمدید</p>
-<div class="balance">
-<small id="balanceLabel">موجودی کیف پول نمایشی</small>
-<strong>۰ افغانی</strong>
-<small id="demo">نسخه آزمایشی</small>
-</div>
+<h2>بدخشان تلکام</h2>
+<p>خدمات مخابراتی و دیجیتالی شما</p>
 </header>
 
-<main>
-<h2 id="services">خدمات ما</h2>
-<div class="grid">
-<div class="item"><span>📱</span><b id="s1">شارژ سیم‌کارت</b></div>
-<div class="item"><span>🌐</span><b id="s2">بسته‌های اینترنت</b></div>
-<div class="item"><span>💳</span><b id="s3">کیف پول</b></div>
-<div class="item"><span>🎮</span><b id="s4">خدمات دیجیتال</b></div>
-<div class="item"><span>📜</span><b id="s5">تاریخچه تراکنش‌ها</b></div>
-<div class="item"><span>☎️</span><b id="s6">پشتیبانی</b></div>
+<div class="container">
+
+<div class="balance">
+<small>موجودی کیف پول</small>
+<strong>۰ افغانی</strong>
+<small>نسخهٔ آزمایشی</small>
 </div>
 
-<div class="panel">
-<h3 id="rechargeTitle">شارژ سیم‌کارت</h3>
+<h3>خدمات ما</h3>
+<div class="grid">
+<div class="service">📱 شارژ سیم‌کارت</div>
+<div class="service">🌐 بسته‌های اینترنت</div>
+<div class="service">💳 کیف پول</div>
+<div class="service">🎮 بازی‌های دیجیتالی</div>
+<div class="service">📄 تاریخچه معاملات</div>
+<div class="service">☎️ پشتیبانی</div>
+</div>
 
-<label id="networkLabel">انتخاب شبکه مخابراتی</label>
+<h3>شارژ سیم‌کارت</h3>
+<div class="panel">
+<label>انتخاب شبکه مخابراتی</label>
 <select id="network">
-<option value="">شبکه را انتخاب کنید</option>
+<option value="">انتخاب کنید</option>
 <option>روشن</option>
 <option>افغان بیسیم</option>
 <option>اتصالات</option>
@@ -78,104 +75,128 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 <option>سلام</option>
 </select>
 
-<label id="phoneLabel">شماره موبایل</label>
-<input id="phone" type="tel" placeholder="شماره موبایل را وارد کنید">
+<label>شماره موبایل</label>
+<input id="phone" type="tel" placeholder="شماره موبایل">
 
-<label id="amountLabel">مبلغ شارژ به افغانی</label>
+<label>مبلغ شارژ به افغانی</label>
 <select id="amount">
-<option value="">مبلغ را انتخاب کنید</option>
+<option value="">انتخاب مبلغ</option>
 <option value="50">۵۰ افغانی</option>
 <option value="100">۱۰۰ افغانی</option>
 <option value="200">۲۰۰ افغانی</option>
 <option value="500">۵۰۰ افغانی</option>
 <option value="1000">۱۰۰۰ افغانی</option>
 </select>
-
-<button id="submit" onclick="sendRequest()">ثبت درخواست شارژ</button>
-<p id="result"></p>
-<p class="note" id="notice">توجه: این نسخه آزمایشی است و شارژ واقعی انجام نمی‌دهد.</p>
+<button onclick="recharge()">ثبت درخواست شارژ</button>
+<div class="result" id="rechargeResult"></div>
 </div>
-</main>
+
+<h3>بسته‌های اینترنت</h3>
+<div class="panel">
+<label>انتخاب شبکه مخابراتی</label>
+<select id="internetNetwork">
+<option value="">انتخاب شبکه</option>
+<option>روشن</option>
+<option>افغان بیسیم</option>
+<option>اتصالات</option>
+<option>ام‌تی‌ان</option>
+<option>سلام</option>
+</select>
+
+<label>شماره موبایل</label>
+<input id="internetPhone" type="tel" placeholder="شماره موبایل">
+
+<label>نوع بسته</label>
+<div class="tabs">
+<button class="active" onclick="showPackages('daily',this)">روزانه</button>
+<button onclick="showPackages('weekly',this)">هفتگی</button>
+<button onclick="showPackages('monthly',this)">ماهانه</button>
+</div>
+
+<div id="packages"></div>
+<input type="hidden" id="selectedPackage">
+<button onclick="buyPackage()">ثبت درخواست بسته</button>
+<div class="result" id="packageResult"></div>
+
+<p class="notice">توجه: حجم و قیمت بسته‌ها نمونهٔ آزمایشی است و ممکن است با بسته‌های واقعی شبکه‌ها تفاوت داشته باشد.</p>
+</div>
 
 <footer>بدخشان تلکام © ۲۰۲۶</footer>
+</div>
 
 <script>
-const translations={
-fa:{
-welcome:"به خدمات مخابراتی بدخشان تلکام خوش آمدید",
-balance:"موجودی کیف پول نمایشی",
-demo:"نسخه آزمایشی",
-services:"خدمات ما",
-items:["شارژ سیم‌کارت","بسته‌های اینترنت","کیف پول","خدمات دیجیتال","تاریخچه تراکنش‌ها","پشتیبانی"],
-title:"شارژ سیم‌کارت",
-network:"انتخاب شبکه مخابراتی",
-choose:"شبکه را انتخاب کنید",
-phone:"شماره موبایل",
-phoneHint:"شماره موبایل را وارد کنید",
-amount:"مبلغ شارژ به افغانی",
-amountHint:"مبلغ را انتخاب کنید",
-submit:"ثبت درخواست شارژ",
-notice:"توجه: این نسخه آزمایشی است و شارژ واقعی انجام نمی‌دهد.",
-error:"لطفاً شبکه، شماره موبایل و مبلغ را درست انتخاب کنید.",
-success:"درخواست آزمایشی شما ثبت شد. شارژ واقعی انجام نشد."
-},
-ps:{
-welcome:"د بدخشان ټيليکام مخابراتي خدمتونو ته ښه راغلاست",
-balance:"د بټوې ننداریز بیلانس",
-demo:"ازمایښتي نسخه",
-services:"زموږ خدمتونه",
-items:["د سیم کارت چارج","د انټرنېټ بستې","بټوه","ډیجیټلي خدمتونه","د راکړې ورکړې تاریخچه","ملاتړ"],
-title:"د سیم کارت چارج",
-network:"مخابراتي شبکه وټاکئ",
-choose:"شبکه وټاکئ",
-phone:"د موبایل شمېره",
-phoneHint:"د موبایل شمېره ولیکئ",
-amount:"د چارج اندازه په افغانیو",
-amountHint:"اندازه وټاکئ",
-submit:"د چارج غوښتنه ثبت کړئ",
-notice:"یادونه: دا ازمایښتي نسخه ده؛ اصلي چارج نه ترسره کوي.",
-error:"مهرباني وکړئ شبکه، شمېره او اندازه سمه وټاکئ.",
-success:"ستاسو ازمایښتي غوښتنه ثبت شوه. اصلي چارج نه دی ترسره شوی."
-}
+const data={
+daily:[
+{name:"۵۰۰ مگابایت",price:10,period:"۱ روز"},
+{name:"۱ گیگابایت",price:20,period:"۱ روز"},
+{name:"۲ گیگابایت",price:35,period:"۱ روز"}
+],
+weekly:[
+{name:"۲ گیگابایت",price:50,period:"۷ روز"},
+{name:"۵ گیگابایت",price:100,period:"۷ روز"},
+{name:"۱۰ گیگابایت",price:180,period:"۷ روز"}
+],
+monthly:[
+{name:"۳ گیگابایت",price:150,period:"۳۰ روز"},
+{name:"۵ گیگابایت",price:220,period:"۳۰ روز"},
+{name:"۱۰ گیگابایت",price:350,period:"۳۰ روز"}
+]
 };
 
-function changeLanguage(){
-const lang=document.getElementById("language").value;
-const t=translations[lang];
-document.documentElement.lang=lang;
-document.getElementById("welcome").textContent=t.welcome;
-document.getElementById("balanceLabel").textContent=t.balance;
-document.getElementById("demo").textContent=t.demo;
-document.getElementById("services").textContent=t.services;
-["s1","s2","s3","s4","s5","s6"].forEach((id,i)=>{
-document.getElementById(id).textContent=t.items[i];
+let currentType="daily";
+
+function showPackages(type,button){
+currentType=type;
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+document.getElementById("selectedPackage").value="";
+document.getElementById("packageResult").style.display="none";
+
+const box=document.getElementById("packages");
+box.innerHTML="";
+data[type].forEach((item,index)=>{
+const div=document.createElement("div");
+div.className="package";
+div.innerHTML="<strong>"+item.name+"</strong><small>مدت اعتبار: "+item.period+"</small><div class='price'>"+item.price+" افغانی</div>";
+div.onclick=()=>{
+document.querySelectorAll(".package").forEach(p=>p.classList.remove("selected"));
+div.classList.add("selected");
+document.getElementById("selectedPackage").value=index;
+};
+box.appendChild(div);
 });
-document.getElementById("rechargeTitle").textContent=t.title;
-document.getElementById("networkLabel").textContent=t.network;
-document.getElementById("phoneLabel").textContent=t.phone;
-document.getElementById("phone").placeholder=t.phoneHint;
-document.getElementById("amountLabel").textContent=t.amount;
-document.getElementById("submit").textContent=t.submit;
-document.getElementById("notice").textContent=t.notice;
-document.getElementById("result").textContent="";
-document.getElementById("network").options[0].text=t.choose;
-document.getElementById("amount").options[0].text=t.amountHint;
 }
 
-function sendRequest(){
-const lang=document.getElementById("language").value;
-const t=translations[lang];
+function recharge(){
 const network=document.getElementById("network").value;
 const phone=document.getElementById("phone").value.trim();
 const amount=document.getElementById("amount").value;
-
+const result=document.getElementById("rechargeResult");
 if(!network||!phone||!amount){
-document.getElementById("result").textContent=t.error;
+alert("لطفاً شبکه، شماره موبایل و مبلغ را انتخاب کنید.");
 return;
 }
-document.getElementById("result").textContent=
-t.success+" ("+network+" - "+phone+" - "+amount+" AFN)";
+result.style.display="block";
+result.textContent="درخواست آزمایشی شما ثبت شد. شارژ واقعی انجام نشد. ("+network+" - "+phone+" - "+amount+" AFN)";
 }
+
+function buyPackage(){
+const network=document.getElementById("internetNetwork").value;
+const phone=document.getElementById("internetPhone").value.trim();
+const selected=document.getElementById("selectedPackage").value;
+const result=document.getElementById("packageResult");
+
+if(!network||!phone||selected===""){
+alert("لطفاً شبکه، شماره موبایل و بسته را انتخاب کنید.");
+return;
+}
+
+const item=data[currentType][Number(selected)];
+result.style.display="block";
+result.textContent="درخواست آزمایشی شما ثبت شد. بستهٔ واقعی فعال نشد. ("+network+" - "+phone+" - "+item.name+" - "+item.price+" AFN)";
+}
+
+showPackages("daily",document.querySelector(".tabs button"));
 </script>
 </body>
 </html>
