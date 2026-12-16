@@ -7,26 +7,36 @@
 <title>بدخشان تلکام</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f1f5f9;color:#16304c}
-header{background:#0756a5;color:white;padding:25px 18px;border-radius:0 0 25px 25px}
-h1{margin:0 0 10px}
-select,input,button{padding:12px;border-radius:9px;border:0}
-select{background:white}
-.balance,.panel,.item{background:white;color:#16304c;padding:18px;border-radius:15px;margin-top:15px}
-.balance strong{display:block;font-size:25px;margin-top:10px}
-main{padding:18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{text-align:center;margin:0;box-shadow:0 2px 8px #0001}
-.item span{font-size:27px;display:block;margin-bottom:8px}
-input{border:1px solid #ccc;width:100%;margin:8px 0}
-button{background:#0874d1;color:white;width:100%;cursor:pointer}
-footer{text-align:center;padding:20px;color:#64748b}
+body{margin:0;font-family:Tahoma,Arial;background:#eef3f9;color:#18324d}
+header{background:linear-gradient(135deg,#063b78,#087bd1);color:white;padding:28px 20px 35px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{width:48px;height:48px;background:white;color:#0874c9;border-radius:15px;display:grid;place-items:center;font-size:25px;font-weight:bold}
+h1{font-size:23px;margin:0}
+header p{font-size:13px;opacity:.9}
+select{padding:9px;border:0;border-radius:9px}
+.balance{background:white;color:#18324d;padding:18px;border-radius:17px;margin-top:22px;box-shadow:0 5px 15px #001b3b22}
+.balance small{color:#718096}
+.balance strong{display:block;font-size:27px;margin:9px 0}
+main{padding:20px}
+h2{font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.item{background:white;border-radius:17px;padding:20px 8px;text-align:center;box-shadow:0 3px 12px #16304c0d}
+.item span{font-size:30px;display:block;margin-bottom:12px}
+.item b{font-size:13px}
+.panel{background:white;padding:19px;border-radius:17px;margin-top:22px}
+input{width:100%;padding:13px;margin:9px 0 15px;border:1px solid #d5deea;border-radius:10px;font-size:15px}
+button{background:#0874ce;color:white;border:0;padding:14px;width:100%;border-radius:11px;font-size:15px;font-weight:bold}
+#result{color:#0874ce;font-size:13px}
+footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 </style>
 </head>
 <body>
 <header>
-<div style="display:flex;justify-content:space-between;align-items:center">
-<h1 id="brand">بدخشان تلکام</h1>
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px">
+<div class="logo">ب</div>
+<h1>بدخشان تلکام</h1>
+</div>
 <select id="language" onchange="changeLanguage()">
 <option value="fa">دری</option>
 <option value="ps">پښتو</option>
@@ -34,7 +44,7 @@ footer{text-align:center;padding:20px;color:#64748b}
 </div>
 <p id="welcome">به خدمات مخابراتی بدخشان تلکام خوش آمدید</p>
 <div class="balance">
-<span id="balanceLabel">موجودی کیف پول نمایشی</span>
+<small id="balanceLabel">موجودی کیف پول نمایشی</small>
 <strong>۰ افغانی</strong>
 <small>نسخه آزمایشی</small>
 </div>
@@ -52,7 +62,7 @@ footer{text-align:center;padding:20px;color:#64748b}
 <div class="panel">
 <h3 id="formTitle">درخواست شارژ آزمایشی</h3>
 <label id="phoneLabel">شماره موبایل</label>
-<input id="phone" placeholder="شماره موبایل را وارد کنید">
+<input id="phone" type="tel" placeholder="شماره موبایل را وارد کنید">
 <label id="amountLabel">مبلغ به افغانی</label>
 <input id="amount" type="number" placeholder="مثلاً 100">
 <button id="submit" onclick="sendRequest()">ثبت درخواست</button>
@@ -74,7 +84,10 @@ document.getElementById("result").textContent="";
 function sendRequest(){
 let p=document.getElementById("phone").value;
 let a=document.getElementById("amount").value;
-if(!p||!a||Number(a)<=0){alert("شماره و مبلغ معتبر وارد کنید");return;}
+if(!p||!a||Number(a)<=0){
+alert("شماره و مبلغ معتبر وارد کنید");
+return;
+}
 document.getElementById("result").textContent=words[document.getElementById("language").value][13];
 }
 </script>
