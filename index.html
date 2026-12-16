@@ -13,17 +13,16 @@ header{background:linear-gradient(135deg,#0876c9,#123c78);color:white;padding:25
 header h2{margin:12px 0 5px}
 header p{margin:0;font-size:13px}
 .container{padding:16px;max-width:650px;margin:auto}
-.balance{background:white;color:#18324d;padding:18px;border-radius:17px;margin-top:-5px;box-shadow:0 5px 15px #001b3b22}
+.balance,.panel{background:white;padding:18px;border-radius:16px;margin-top:15px;box-shadow:0 4px 14px #0000000c}
+.balance{color:#18324d}
 .balance small{color:#718096}
 .balance strong{display:block;font-size:27px;margin:9px 0}
 h3{margin-top:24px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .service{background:white;padding:17px 10px;border-radius:14px;text-align:center;box-shadow:0 3px 10px #0000000c;font-size:14px}
-.panel{background:white;padding:17px;border-radius:16px;margin-top:15px;box-shadow:0 3px 12px #0000000c}
 label{display:block;margin:13px 0 7px;font-size:14px}
 input,select{width:100%;padding:13px;border:1px solid #d5deea;border-radius:10px;font-size:15px;background:white}
 button{width:100%;padding:14px;border:0;border-radius:10px;background:#0876c9;color:white;font-size:15px;font-weight:bold;margin-top:15px}
-button:active{opacity:.8}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
 .tabs button{margin:0;background:#e6eef7;color:#23415f;padding:11px 5px}
 .tabs button.active{background:#0876c9;color:white}
@@ -32,8 +31,9 @@ button:active{opacity:.8}
 .package strong{font-size:18px}
 .package small{display:block;color:#718096;margin-top:6px}
 .price{color:#0876c9;font-weight:bold;margin-top:7px}
-.notice{font-size:12px;color:#718096;line-height:1.8;margin-top:12px}
-.result{margin-top:13px;padding:12px;border-radius:10px;background:#e8f7ed;color:#176b36;line-height:1.8;display:none}
+.notice{font-size:12px;color:#718096;line-height:1.9;margin-top:12px}
+.result{margin-top:13px;padding:12px;border-radius:10px;background:#e8f7ed;color:#176b36;line-height:1.9;display:none}
+.country-title{font-weight:bold;margin:5px 0 12px}
 footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 </style>
 </head>
@@ -65,43 +65,36 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 
 <h3>شارژ سیم‌کارت</h3>
 <div class="panel">
-<label>انتخاب شبکه مخابراتی</label>
-<select id="network">
-<option value="">انتخاب کنید</option>
-<option>روشن</option>
-<option>افغان بیسیم</option>
-<option>اتصالات</option>
-<option>ام‌تی‌ان</option>
-<option>سلام</option>
+<div class="country-title">🌍 انتخاب کشور</div>
+<select id="rechargeCountry" onchange="updateRecharge()">
+<option value="af">🇦🇫 افغانستان</option>
+<option value="ir">🇮🇷 ایران</option>
 </select>
+
+<label>انتخاب شبکه مخابراتی</label>
+<select id="rechargeNetwork"></select>
 
 <label>شماره موبایل</label>
-<input id="phone" type="tel" placeholder="شماره موبایل">
+<input id="rechargePhone" type="tel" placeholder="شماره موبایل">
 
-<label>مبلغ شارژ به افغانی</label>
-<select id="amount">
-<option value="">انتخاب مبلغ</option>
-<option value="50">۵۰ افغانی</option>
-<option value="100">۱۰۰ افغانی</option>
-<option value="200">۲۰۰ افغانی</option>
-<option value="500">۵۰۰ افغانی</option>
-<option value="1000">۱۰۰۰ افغانی</option>
-</select>
+<label id="amountLabel">مبلغ شارژ به افغانی</label>
+<select id="rechargeAmount"></select>
+
 <button onclick="recharge()">ثبت درخواست شارژ</button>
 <div class="result" id="rechargeResult"></div>
 </div>
 
 <h3>بسته‌های اینترنت</h3>
 <div class="panel">
-<label>انتخاب شبکه مخابراتی</label>
-<select id="internetNetwork">
-<option value="">انتخاب شبکه</option>
-<option>روشن</option>
-<option>افغان بیسیم</option>
-<option>اتصالات</option>
-<option>ام‌تی‌ان</option>
-<option>سلام</option>
+
+<div class="country-title">🌍 انتخاب کشور</div>
+<select id="internetCountry" onchange="updateInternet()">
+<option value="af">🇦🇫 افغانستان</option>
+<option value="ir">🇮🇷 ایران</option>
 </select>
+
+<label>انتخاب شبکه مخابراتی</label>
+<select id="internetNetwork"></select>
 
 <label>شماره موبایل</label>
 <input id="internetPhone" type="tel" placeholder="شماره موبایل">
@@ -114,18 +107,29 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 </div>
 
 <div id="packages"></div>
-<input type="hidden" id="selectedPackage">
+
 <button onclick="buyPackage()">ثبت درخواست بسته</button>
 <div class="result" id="packageResult"></div>
 
-<p class="notice">توجه: حجم و قیمت بسته‌ها نمونهٔ آزمایشی است و ممکن است با بسته‌های واقعی شبکه‌ها تفاوت داشته باشد.</p>
+<p class="notice">توجه: تمام بسته‌ها و قیمت‌ها نمونهٔ آزمایشی هستند. فعال‌سازی واقعی اینترنت انجام نمی‌شود.</p>
 </div>
 
 <footer>بدخشان تلکام © ۲۰۲۶</footer>
 </div>
 
 <script>
-const data={
+const networks={
+af:["روشن","افغان بیسیم","اتصالات","ام‌تی‌ان","سلام"],
+ir:["همراه اول","ایرانسل","رایتل","شاتل موبایل"]
+};
+
+const amounts={
+af:[50,100,200,500,1000],
+ir:[10000,20000,50000,100000,200000]
+};
+
+const packages={
+af:{
 daily:[
 {name:"۵۰۰ مگابایت",price:10,period:"۱ روز"},
 {name:"۱ گیگابایت",price:20,period:"۱ روز"},
@@ -141,62 +145,157 @@ monthly:[
 {name:"۵ گیگابایت",price:220,period:"۳۰ روز"},
 {name:"۱۰ گیگابایت",price:350,period:"۳۰ روز"}
 ]
+},
+ir:{
+daily:[
+{name:"۵۰۰ مگابایت",price:5000,period:"۱ روز"},
+{name:"۱ گیگابایت",price:10000,period:"۱ روز"},
+{name:"۲ گیگابایت",price:15000,period:"۱ روز"}
+],
+weekly:[
+{name:"۲ گیگابایت",price:20000,period:"۷ روز"},
+{name:"۵ گیگابایت",price:40000,period:"۷ روز"},
+{name:"۱۰ گیگابایت",price:70000,period:"۷ روز"}
+],
+monthly:[
+{name:"۳ گیگابایت",price:50000,period:"۳۰ روز"},
+{name:"۵ گیگابایت",price:80000,period:"۳۰ روز"},
+{name:"۱۰ گیگابایت",price:120000,period:"۳۰ روز"}
+]
+}
 };
 
 let currentType="daily";
+let selectedPackageIndex="";
+
+function currency(country){
+return country==="af"?"افغانی":"تومان";
+}
+
+function updateNetworks(country,selectId){
+const select=document.getElementById(selectId);
+select.innerHTML="";
+const first=document.createElement("option");
+first.value="";
+first.textContent="انتخاب شبکه";
+select.appendChild(first);
+
+networks[country].forEach(name=>{
+const option=document.createElement("option");
+option.value=name;
+option.textContent=name;
+select.appendChild(option);
+});
+}
+
+function updateRecharge(){
+const country=document.getElementById("rechargeCountry").value;
+updateNetworks(country,"rechargeNetwork");
+
+document.getElementById("amountLabel").textContent=
+"مبلغ شارژ به "+currency(country);
+
+const amountSelect=document.getElementById("rechargeAmount");
+amountSelect.innerHTML='<option value="">انتخاب مبلغ</option>';
+
+amounts[country].forEach(amount=>{
+const option=document.createElement("option");
+option.value=amount;
+option.textContent=amount.toLocaleString("en-US")+" "+currency(country);
+amountSelect.appendChild(option);
+});
+
+document.getElementById("rechargeResult").style.display="none";
+}
+
+function updateInternet(){
+const country=document.getElementById("internetCountry").value;
+updateNetworks(country,"internetNetwork");
+document.getElementById("packageResult").style.display="none";
+selectedPackageIndex="";
+showPackages(currentType,document.querySelector(".tabs button.active"));
+}
+
+function recharge(){
+const country=document.getElementById("rechargeCountry").value;
+const network=document.getElementById("rechargeNetwork").value;
+const phone=document.getElementById("rechargePhone").value.trim();
+const amount=document.getElementById("rechargeAmount").value;
+const result=document.getElementById("rechargeResult");
+
+if(!network||!phone||!amount){
+alert("لطفاً کشور، شبکه، شماره موبایل و مبلغ را انتخاب کنید.");
+return;
+}
+
+result.style.display="block";
+result.textContent="درخواست آزمایشی ثبت شد. شارژ واقعی انجام نشد. ("+
+(country==="af"?"افغانستان":"ایران")+" - "+network+" - "+phone+
+" - "+Number(amount).toLocaleString("en-US")+" "+currency(country)+")";
+}
 
 function showPackages(type,button){
 currentType=type;
-document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-document.getElementById("selectedPackage").value="";
-document.getElementById("packageResult").style.display="none";
+selectedPackageIndex="";
 
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+
+const country=document.getElementById("internetCountry").value;
 const box=document.getElementById("packages");
 box.innerHTML="";
-data[type].forEach((item,index)=>{
+document.getElementById("packageResult").style.display="none";
+
+packages[country][type].forEach((item,index)=>{
 const div=document.createElement("div");
 div.className="package";
-div.innerHTML="<strong>"+item.name+"</strong><small>مدت اعتبار: "+item.period+"</small><div class='price'>"+item.price+" افغانی</div>";
+
+const title=document.createElement("strong");
+title.textContent=item.name;
+
+const period=document.createElement("small");
+period.textContent="مدت اعتبار: "+item.period;
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent=item.price.toLocaleString("en-US")+" "+currency(country);
+
+div.appendChild(title);
+div.appendChild(period);
+div.appendChild(price);
+
 div.onclick=()=>{
 document.querySelectorAll(".package").forEach(p=>p.classList.remove("selected"));
 div.classList.add("selected");
-document.getElementById("selectedPackage").value=index;
+selectedPackageIndex=index;
 };
+
 box.appendChild(div);
 });
 }
 
-function recharge(){
-const network=document.getElementById("network").value;
-const phone=document.getElementById("phone").value.trim();
-const amount=document.getElementById("amount").value;
-const result=document.getElementById("rechargeResult");
-if(!network||!phone||!amount){
-alert("لطفاً شبکه، شماره موبایل و مبلغ را انتخاب کنید.");
-return;
-}
-result.style.display="block";
-result.textContent="درخواست آزمایشی شما ثبت شد. شارژ واقعی انجام نشد. ("+network+" - "+phone+" - "+amount+" AFN)";
-}
-
 function buyPackage(){
+const country=document.getElementById("internetCountry").value;
 const network=document.getElementById("internetNetwork").value;
 const phone=document.getElementById("internetPhone").value.trim();
-const selected=document.getElementById("selectedPackage").value;
 const result=document.getElementById("packageResult");
 
-if(!network||!phone||selected===""){
+if(!network||!phone||selectedPackageIndex===""){
 alert("لطفاً شبکه، شماره موبایل و بسته را انتخاب کنید.");
 return;
 }
 
-const item=data[currentType][Number(selected)];
+const item=packages[country][currentType][selectedPackageIndex];
+
 result.style.display="block";
-result.textContent="درخواست آزمایشی شما ثبت شد. بستهٔ واقعی فعال نشد. ("+network+" - "+phone+" - "+item.name+" - "+item.price+" AFN)";
+result.textContent="درخواست آزمایشی ثبت شد. بستهٔ واقعی فعال نشد. ("+
+(country==="af"?"افغانستان":"ایران")+" - "+network+" - "+phone+
+" - "+item.name+" - "+item.price.toLocaleString("en-US")+" "+currency(country)+")";
 }
 
-showPackages("daily",document.querySelector(".tabs button"));
+updateRecharge();
+updateInternet();
 </script>
+
 </body>
 </html>
