@@ -22,7 +22,7 @@ h3{margin-top:24px}
 label{display:block;margin:13px 0 7px;font-size:14px}
 input,select{width:100%;padding:13px;border:1px solid #d5deea;border-radius:10px;font-size:15px;background:white}
 button{width:100%;padding:14px;border:0;border-radius:10px;background:#0876c9;color:white;font-size:15px;font-weight:bold;margin-top:13px;cursor:pointer}
-.green{background:#159447}.gray{background:#64748b}
+.green{background:#159447}.gray{background:#64748b}.red{background:#c0392b}
 .notice{font-size:12px;color:#718096;line-height:2}
 .history-item{border-bottom:1px solid #e5edf5;padding:12px 0;font-size:13px;line-height:2}
 .positive{color:#16803c;font-weight:bold}.negative{color:#b42318;font-weight:bold}
@@ -34,8 +34,9 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:#0876c9;co
 .package.selected{border:2px solid #0876c9;background:#f0f8ff}
 .package small{display:block;color:#718096;margin-top:6px}
 .price{color:#0876c9;font-weight:bold;margin-top:7px}
-#walletPage,#historyPage,#passwordPage,#usernamePage{display:none;position:fixed;inset:0;z-index:20;background:#f1f5f9;overflow:auto;padding-bottom:30px}
-.pageHeader{background:linear-gradient(135deg,#0876c9,#123c78);color:white;padding:18px;border-radius:0 0 22px 22px;display:flex;align-items:center;justify-content:space-between}
+#walletPage,#historyPage,#passwordPage,#usernamePage,#adminPage,#adminLoginPage{display:none;position:fixed;inset:0;z-index:20;background:#f1f5f9;overflow:auto;padding-bottom:30px}
+#adminPage,#adminLoginPage{z-index:40}
+.pageHeader{background:linear-gradient(135deg,#0876c9,#123c78);color:white;padding:18px;border-radius:0 0 22px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pageHeader button{width:auto;margin:0;padding:10px 14px;background:white;color:#0876c9}
 .pageBalance{background:white;margin:16px;padding:20px;border-radius:16px;box-shadow:0 4px 14px #0000000c}
 .pageBalance strong{display:block;font-size:24px;margin:12px 0}
@@ -46,6 +47,16 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 .authCard h2{text-align:center;color:#0876c9}
 .authCard .notice{margin-top:15px}
 #appRoot{display:none}
+.adminStats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+.adminStat{background:white;padding:16px;border-radius:14px;box-shadow:0 3px 12px #0000000c}
+.adminStat small{display:block;color:#718096}
+.adminStat strong{display:block;font-size:23px;margin-top:8px}
+.userCard{background:white;padding:15px;border-radius:13px;margin:12px 0;box-shadow:0 3px 12px #0000000c;line-height:2}
+.userCard button{margin-top:7px}
+.statusActive{color:#16803c;font-weight:bold}
+.statusBlocked{color:#b42318;font-weight:bold}
+.adminHistory{background:white;padding:13px;border-radius:12px;margin:10px 0;line-height:2;font-size:13px}
+.smallButton{padding:10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -65,7 +76,55 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
     <input id="authPass" type="password" autocomplete="current-password" placeholder="رمز عبور">
     <button id="authSubmit" onclick="submitAuth()">ورود به حساب</button>
     <div id="authMessage" class="result"></div>
+    <button class="gray" onclick="openAdminLogin()">🔐 ورود مدیر</button>
     <p class="notice">این سیستم آزمایشی است. رمز واقعی و مهم خود را استفاده نکنید. اطلاعات فقط در همین مرورگر ذخیره می‌شود.</p>
+  </div>
+</div>
+
+<div id="adminLoginPage">
+  <div class="pageHeader">
+    <strong>🔐 ورود مدیر</strong>
+    <button onclick="closeAdminLogin()">بازگشت</button>
+  </div>
+  <div class="container">
+    <div class="panel">
+      <h3 style="margin-top:0">ورود به پنل مدیریت</h3>
+      <label>نام کاربری مدیر</label>
+      <input id="adminUsername" placeholder="نام کاربری مدیر" autocomplete="username">
+      <label>رمز عبور مدیر</label>
+      <input id="adminPassword" type="password" placeholder="رمز عبور مدیر" autocomplete="current-password">
+      <button onclick="adminLogin()">ورود به پنل مدیریت</button>
+      <div id="adminLoginMessage" class="result"></div>
+      <p class="notice">این ورود فقط برای نسخه آزمایشی سایت است و امنیت سروری ندارد.</p>
+    </div>
+  </div>
+</div>
+
+<div id="adminPage">
+  <div class="pageHeader">
+    <strong>🛠 پنل مدیریت بدخشان تلکام</strong>
+    <button onclick="adminLogout()">خروج مدیر</button>
+  </div>
+  <div class="container">
+    <h3>آمار کلی سایت</h3>
+    <div class="adminStats">
+      <div class="adminStat"><small>تعداد کاربران</small><strong id="adminTotalUsers">۰</strong></div>
+      <div class="adminStat"><small>حساب‌های فعال</small><strong id="adminActiveUsers">۰</strong></div>
+      <div class="adminStat"><small>حساب‌های مسدود</small><strong id="adminBlockedUsers">۰</strong></div>
+      <div class="adminStat"><small>تعداد تراکنش‌ها</small><strong id="adminTotalTransactions">۰</strong></div>
+    </div>
+
+    <h3>مدیریت کاربران</h3>
+    <div class="panel">
+      <label>جستجوی نام کاربری</label>
+      <input id="adminSearch" placeholder="نام کاربری را بنویسید" oninput="renderAdmin()">
+      <button onclick="renderAdmin()">به‌روزرسانی فهرست</button>
+    </div>
+    <div id="adminUsersList"></div>
+
+    <h3>تاریخچه تراکنش‌های کاربران</h3>
+    <div id="adminAllHistory"></div>
+    <p class="notice">اطلاعات این پنل از حساب‌های ذخیره‌شده در همین مرورگر خوانده می‌شود.</p>
   </div>
 </div>
 
@@ -187,7 +246,7 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <input id="repeatPassword" type="password" autocomplete="new-password" placeholder="رمز جدید را دوباره بنویسید">
 <button onclick="changePassword()">ذخیره رمز جدید</button>
 <div id="passwordMessage" class="result"></div>
-<p class="notice">رمز جدید باید حداقل ۶ حرف داشته باشد. این قابلیت آزمایشی است و اطلاعات حساب در مرورگر همین دستگاه ذخیره می‌شود.</p>
+<p class="notice">رمز جدید باید حداقل ۶ حرف داشته باشد. این قابلیت آزمایشی است.</p>
 </div>
 </div>
 </div>
@@ -217,6 +276,11 @@ const KEY="badakhshan_telecom_wallet_v1";
 const USERS_KEY="badakhshan_telecom_users_v1";
 const SESSION_KEY="badakhshan_telecom_session_v1";
 const WALLET_PREFIX="badakhshan_telecom_account_";
+const BLOCKED_KEY="badakhshan_telecom_blocked_users_v1";
+const ADMIN_SESSION_KEY="badakhshan_telecom_admin_session_v1";
+
+const ADMIN_USERNAME="admin";
+const ADMIN_PASSWORD="yasin2001";
 
 let wallet={balances:{af:0,ir:0},history:[]};
 let currentUser="";
@@ -261,6 +325,13 @@ return Array.isArray(a)?a:[];
 }catch(e){return []}
 }
 function saveUsers(a){localStorage.setItem(USERS_KEY,JSON.stringify(a))}
+function getBlockedUsers(){
+try{
+let a=JSON.parse(localStorage.getItem(BLOCKED_KEY)||"[]");
+return Array.isArray(a)?a:[];
+}catch(e){return []}
+}
+function isBlocked(u){return getBlockedUsers().includes(u)}
 async function hashPassword(password){
 if(!window.crypto||!crypto.subtle)throw new Error("مرورگر از رمزنگاری پشتیبانی نمی‌کند.");
 let buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(password));
@@ -289,11 +360,13 @@ let users=getUsers();
 try{
 let hash=await hashPassword(p);
 if(authMode==="register"){
+if(u==="admin"){authMessage("این نام کاربری مخصوص مدیر است.");return}
 if(users.some(x=>x.username===u)){authMessage("این نام کاربری قبلاً ثبت شده است.");return}
 finishRegister(u,hash);
 }else{
 let user=users.find(x=>x.username===u);
 if(!user){authMessage("این نام کاربری ثبت نشده است.");return}
+if(isBlocked(u)){authMessage("این حساب توسط مدیر مسدود شده است.");return}
 if(hash!==user.passwordHash){authMessage("رمز عبور درست نیست.");return}
 startSession(u);
 }
@@ -316,6 +389,11 @@ startSession(u);
 }catch(e){authMessage("ذخیره حساب در مرورگر ممکن نشد.");}
 }
 function startSession(u){
+if(isBlocked(u)){
+localStorage.removeItem(SESSION_KEY);
+authMessage("این حساب توسط مدیر مسدود شده است.");
+return;
+}
 currentUser=u;
 localStorage.setItem(SESSION_KEY,u);
 load();
@@ -388,10 +466,9 @@ document.body.style.overflow="hidden";
 updateWalletAmounts();render();
 }
 function closePages(){
-document.getElementById("walletPage").style.display="none";
-document.getElementById("historyPage").style.display="none";
-document.getElementById("passwordPage").style.display="none";
-document.getElementById("usernamePage").style.display="none";
+["walletPage","historyPage","passwordPage","usernamePage"].forEach(id=>{
+document.getElementById(id).style.display="none";
+});
 document.body.style.overflow="";
 }
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
@@ -552,86 +629,171 @@ e.textContent=msg;e.style.display="block";
 async function changeUsername(){
 let newName=document.getElementById("newUsername").value.trim().toLowerCase();
 let password=document.getElementById("usernamePassword").value;
-
-if(!newName||!password){
-usernameMessage("لطفاً نام جدید و رمز عبور فعلی را وارد کنید.");
-return;
-}
-if(!validUsername(newName)){
-usernameMessage("نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا زیرخط باشد.");
-return;
-}
-if(newName===currentUser){
-usernameMessage("نام جدید با نام فعلی یکسان است.");
-return;
-}
-
+if(!newName||!password){usernameMessage("لطفاً نام جدید و رمز عبور فعلی را وارد کنید.");return}
+if(!validUsername(newName)){usernameMessage("نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا زیرخط باشد.");return}
+if(newName==="admin"){usernameMessage("این نام مخصوص مدیر است.");return}
+if(newName===currentUser){usernameMessage("نام جدید با نام فعلی یکسان است.");return}
 try{
 let users=getUsers();
 let index=users.findIndex(x=>x.username===currentUser);
-if(index<0){
-usernameMessage("حساب کاربری پیدا نشد. دوباره وارد شوید.");
-return;
-}
-
+if(index<0){usernameMessage("حساب کاربری پیدا نشد. دوباره وارد شوید.");return}
 let passwordHash=await hashPassword(password);
-if(passwordHash!==users[index].passwordHash){
-usernameMessage("رمز عبور فعلی اشتباه است.");
-return;
-}
-
-if(users.some(x=>x.username.toLowerCase()===newName)){
-usernameMessage("این نام کاربری قبلاً استفاده شده است.");
-return;
-}
-
+if(passwordHash!==users[index].passwordHash){usernameMessage("رمز عبور فعلی اشتباه است.");return}
+if(users.some(x=>x.username.toLowerCase()===newName)){usernameMessage("این نام کاربری قبلاً استفاده شده است.");return}
 let oldName=currentUser;
 let oldWalletKey=walletKey(oldName);
 let newWalletKey=walletKey(newName);
-let oldWallet=localStorage.getItem(oldWalletKey);
-
-if(!oldWallet){
-oldWallet=JSON.stringify(wallet);
-}
-
-if(localStorage.getItem(newWalletKey)!==null){
-usernameMessage("اطلاعاتی با این نام از قبل وجود دارد. نام دیگری انتخاب کنید.");
-return;
-}
-
-/* ذخیره کیف پول زیر نام جدید */
+let oldWallet=localStorage.getItem(oldWalletKey)||JSON.stringify(wallet);
+if(localStorage.getItem(newWalletKey)!==null){usernameMessage("اطلاعاتی با این نام از قبل وجود دارد.");return}
 localStorage.setItem(newWalletKey,oldWallet);
-
-/* تغییر نام در فهرست کاربران */
 users[index].username=newName;
 saveUsers(users);
-
-/* تغییر جلسه ورود */
 localStorage.setItem(SESSION_KEY,newName);
-
-/* به‌روزرسانی حساب جاری */
 currentUser=newName;
 document.getElementById("activeUsername").textContent=newName;
-
-/* حذف کیف پول با کلید قبلی */
 localStorage.removeItem(oldWalletKey);
-
 document.getElementById("newUsername").value="";
 document.getElementById("usernamePassword").value="";
 document.getElementById("oldUsername").value=newName;
-
 usernameMessage("نام کاربری با موفقیت تغییر کرد. موجودی و تاریخچه شما حفظ شده است.");
 render();
-
-}catch(e){
-usernameMessage("تغییر نام انجام نشد. لطفاً دوباره تلاش کنید.");
+}catch(e){usernameMessage("تغییر نام انجام نشد. لطفاً دوباره تلاش کنید.")}
 }
+
+/* پنل مدیریت */
+function openAdminLogin(){
+document.getElementById("adminLoginPage").style.display="block";
+document.getElementById("adminUsername").value="";
+document.getElementById("adminPassword").value="";
+document.getElementById("adminLoginMessage").style.display="none";
+}
+function closeAdminLogin(){
+document.getElementById("adminLoginPage").style.display="none";
+}
+function adminMessage(msg){
+let e=document.getElementById("adminLoginMessage");
+e.textContent=msg;e.style.display="block";
+}
+function adminLogin(){
+let u=document.getElementById("adminUsername").value.trim();
+let p=document.getElementById("adminPassword").value;
+if(u!==ADMIN_USERNAME||p!==ADMIN_PASSWORD){
+adminMessage("نام کاربری یا رمز مدیر اشتباه است.");
+return;
+}
+localStorage.setItem(ADMIN_SESSION_KEY,"active");
+closeAdminLogin();
+document.getElementById("authScreen").style.display="none";
+document.getElementById("appRoot").style.display="none";
+document.getElementById("adminPage").style.display="block";
+document.body.style.overflow="auto";
+renderAdmin();
+}
+function adminLogout(){
+localStorage.removeItem(ADMIN_SESSION_KEY);
+document.getElementById("adminPage").style.display="none";
+document.getElementById("authScreen").style.display="block";
+document.body.style.overflow="";
+}
+function readWalletForAdmin(username){
+try{
+let raw=localStorage.getItem(walletKey(username));
+let data=JSON.parse(raw||"null");
+if(data&&data.balances){
+return {
+af:Number(data.balances.af)||0,
+ir:Number(data.balances.ir)||0,
+history:Array.isArray(data.history)?data.history:[]
+};
+}
+}catch(e){}
+return {af:0,ir:0,history:[]};
+}
+function renderAdmin(){
+let users=getUsers();
+let blocked=getBlockedUsers();
+let totalTransactions=0;
+users.forEach(u=>{
+totalTransactions+=readWalletForAdmin(u.username).history.length;
+});
+document.getElementById("adminTotalUsers").textContent=money(users.length);
+document.getElementById("adminActiveUsers").textContent=money(users.length-blocked.filter(x=>users.some(u=>u.username===x)).length);
+document.getElementById("adminBlockedUsers").textContent=money(blocked.filter(x=>users.some(u=>u.username===x)).length);
+document.getElementById("adminTotalTransactions").textContent=money(totalTransactions);
+
+let search=(document.getElementById("adminSearch").value||"").trim().toLowerCase();
+let list=document.getElementById("adminUsersList");
+let filtered=users.filter(u=>u.username.toLowerCase().includes(search));
+if(filtered.length===0){
+list.innerHTML='<div class="panel">کاربری پیدا نشد.</div>';
+}else{
+list.innerHTML=filtered.map(u=>{
+let w=readWalletForAdmin(u.username);
+let status=isBlocked(u.username);
+return `<div class="userCard">
+<strong>👤 ${safe(u.username)}</strong><br>
+<span class="${status?'statusBlocked':'statusActive'}">${status?'مسدود':'فعال'}</span><br>
+موجودی افغانستان: ${money(w.af)} افغانی<br>
+موجودی ایران: ${money(w.ir)} تومان<br>
+تاریخ ثبت‌نام: ${u.created?new Date(u.created).toLocaleDateString():'نامشخص'}<br>
+<button class="${status?'green':'red'} smallButton" onclick="toggleUserBlock('${safe(u.username)}')">${status?'فعال‌کردن حساب':'مسدودکردن حساب'}</button>
+</div>`;
+}).join("");
+}
+let all=[];
+users.forEach(u=>{
+let w=readWalletForAdmin(u.username);
+w.history.forEach(t=>all.push({username:u.username,transaction:t}));
+});
+all.sort((a,b)=>(b.transaction.time||0)-(a.transaction.time||0));
+let historyBox=document.getElementById("adminAllHistory");
+if(!all.length){
+historyBox.innerHTML='<div class="panel">هنوز تراکنشی ثبت نشده است.</div>';
+}else{
+historyBox.innerHTML=all.slice(0,100).map(item=>{
+let t=item.transaction;
+return `<div class="adminHistory">
+<strong>کاربر: ${safe(item.username)}</strong><br>
+${safe(t.description||'تراکنش')}<br>
+${safe(t.country||'')} - ${safe(t.network||'')}<br>
+<span class="${t.type==='topup'?'positive':'negative'}">${t.type==='topup'?'+':'−'}${money(t.amount)} ${safe(t.currency||'')}</span><br>
+<small>${t.time?new Date(t.time).toLocaleString():'زمان نامشخص'}</small>
+</div>`;
+}).join("");
+}
+}
+function toggleUserBlock(username){
+if(username==="admin"){alert("حساب مدیر قابل مسدودسازی نیست.");return}
+let users=getUsers();
+if(!users.some(u=>u.username===username)){alert("کاربر پیدا نشد.");return}
+let blocked=getBlockedUsers();
+if(blocked.includes(username)){
+blocked=blocked.filter(x=>x!==username);
+alert("حساب کاربر فعال شد.");
+}else{
+if(!confirm("آیا مطمئن هستید که می‌خواهید این حساب را مسدود کنید؟"))return;
+blocked.push(username);
+alert("حساب کاربر مسدود شد.");
+}
+localStorage.setItem(BLOCKED_KEY,JSON.stringify(blocked));
+if(localStorage.getItem(SESSION_KEY)===username){
+localStorage.removeItem(SESSION_KEY);
+currentUser="";
+document.getElementById("appRoot").style.display="none";
+document.getElementById("authScreen").style.display="block";
+}
+renderAdmin();
 }
 
 function initialize(){
 let u=localStorage.getItem(SESSION_KEY);
 let users=getUsers();
-if(u&&users.some(x=>x.username===u)){
+if(localStorage.getItem(ADMIN_SESSION_KEY)==="active"){
+document.getElementById("authScreen").style.display="none";
+document.getElementById("appRoot").style.display="none";
+document.getElementById("adminPage").style.display="block";
+renderAdmin();
+}else if(u&&users.some(x=>x.username===u)&&!isBlocked(u)){
 startSession(u);
 }else{
 localStorage.removeItem(SESSION_KEY);
@@ -643,4 +805,4 @@ updateWalletAmounts();updateRecharge();updateInternet();
 initialize();
 </script>
 </body>
-</html>
+                                                                  </html>
