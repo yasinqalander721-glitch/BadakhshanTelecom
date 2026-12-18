@@ -34,7 +34,7 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:#0876c9;co
 .package.selected{border:2px solid #0876c9;background:#f0f8ff}
 .package small{display:block;color:#718096;margin-top:6px}
 .price{color:#0876c9;font-weight:bold;margin-top:7px}
-#walletPage,#historyPage,#passwordPage{display:none;position:fixed;inset:0;z-index:20;background:#f1f5f9;overflow:auto;padding-bottom:30px}
+#walletPage,#historyPage,#passwordPage,#usernamePage{display:none;position:fixed;inset:0;z-index:20;background:#f1f5f9;overflow:auto;padding-bottom:30px}
 .pageHeader{background:linear-gradient(135deg,#0876c9,#123c78);color:white;padding:18px;border-radius:0 0 22px 22px;display:flex;align-items:center;justify-content:space-between}
 .pageHeader button{width:auto;margin:0;padding:10px 14px;background:white;color:#0876c9}
 .pageBalance{background:white;margin:16px;padding:20px;border-radius:16px;box-shadow:0 4px 14px #0000000c}
@@ -87,6 +87,7 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <div class="panel">
 <span>حساب کاربری: <strong id="activeUsername"></strong></span>
 <button onclick="openPasswordChange()">🔐 تغییر رمز عبور</button>
+<button onclick="openUsernameChange()">👤 تغییر نام کاربری</button>
 <button class="gray" onclick="logout()">خروج از حساب</button>
 </div>
 
@@ -187,6 +188,24 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <button onclick="changePassword()">ذخیره رمز جدید</button>
 <div id="passwordMessage" class="result"></div>
 <p class="notice">رمز جدید باید حداقل ۶ حرف داشته باشد. این قابلیت آزمایشی است و اطلاعات حساب در مرورگر همین دستگاه ذخیره می‌شود.</p>
+</div>
+</div>
+</div>
+
+<div id="usernamePage">
+<div class="pageHeader"><strong>👤 تغییر نام کاربری</strong><button onclick="closePages()">بازگشت</button></div>
+<div class="pageContent">
+<div class="panel">
+<h3 style="margin-top:0">تغییر نام حساب</h3>
+<label>نام کاربری فعلی</label>
+<input id="oldUsername" type="text" disabled>
+<label>نام کاربری جدید</label>
+<input id="newUsername" type="text" autocomplete="username" placeholder="نام جدید را وارد کنید">
+<label>رمز عبور فعلی برای تأیید</label>
+<input id="usernamePassword" type="password" autocomplete="current-password" placeholder="رمز فعلی را وارد کنید">
+<button onclick="changeUsername()">ذخیره نام کاربری جدید</button>
+<div id="usernameMessage" class="result"></div>
+<p class="notice">نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا زیرخط باشد. موجودی و تاریخچه کیف پول حفظ می‌شود.</p>
 </div>
 </div>
 </div>
@@ -363,6 +382,7 @@ wallet.history=wallet.history.slice(0,100);
 return save();
 }
 function openWallet(){
+closePages();
 document.getElementById("walletPage").style.display="block";
 document.body.style.overflow="hidden";
 updateWalletAmounts();render();
@@ -371,6 +391,7 @@ function closePages(){
 document.getElementById("walletPage").style.display="none";
 document.getElementById("historyPage").style.display="none";
 document.getElementById("passwordPage").style.display="none";
+document.getElementById("usernamePage").style.display="none";
 document.body.style.overflow="";
 }
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
@@ -472,10 +493,11 @@ if(!save()){wallet.history=old;return}
 render();
 }
 function openHistory(){
+closePages();
 document.getElementById("historyPage").style.display="block";render();
 }
 
-/* قابلیت تازه: تغییر رمز عبور */
+/* تغییر رمز عبور */
 function openPasswordChange(){
 closePages();
 document.getElementById("oldPassword").value="";
@@ -487,42 +509,22 @@ document.body.style.overflow="hidden";
 }
 function passwordMessage(msg){
 let e=document.getElementById("passwordMessage");
-e.textContent=msg;
-e.style.display="block";
+e.textContent=msg;e.style.display="block";
 }
 async function changePassword(){
 let oldPass=document.getElementById("oldPassword").value;
 let newPass=document.getElementById("newPassword").value;
 let repeatPass=document.getElementById("repeatPassword").value;
-
-if(!oldPass||!newPass||!repeatPass){
-passwordMessage("لطفاً هر سه کادر را پُر کنید.");
-return;
-}
-if(newPass.length<6){
-passwordMessage("رمز جدید باید حداقل ۶ حرف باشد.");
-return;
-}
-if(newPass!==repeatPass){
-passwordMessage("رمز جدید و تکرار آن یکسان نیست.");
-return;
-}
-if(oldPass===newPass){
-passwordMessage("رمز جدید باید با رمز فعلی متفاوت باشد.");
-return;
-}
+if(!oldPass||!newPass||!repeatPass){passwordMessage("لطفاً هر سه کادر را پُر کنید.");return}
+if(newPass.length<6){passwordMessage("رمز جدید باید حداقل ۶ حرف باشد.");return}
+if(newPass!==repeatPass){passwordMessage("رمز جدید و تکرار آن یکسان نیست.");return}
+if(oldPass===newPass){passwordMessage("رمز جدید باید با رمز فعلی متفاوت باشد.");return}
 try{
 let users=getUsers();
 let index=users.findIndex(x=>x.username===currentUser);
-if(index<0){
-passwordMessage("حساب کاربری پیدا نشد. دوباره وارد شوید.");
-return;
-}
+if(index<0){passwordMessage("حساب کاربری پیدا نشد. دوباره وارد شوید.");return}
 let oldHash=await hashPassword(oldPass);
-if(oldHash!==users[index].passwordHash){
-passwordMessage("رمز عبور فعلی اشتباه است.");
-return;
-}
+if(oldHash!==users[index].passwordHash){passwordMessage("رمز عبور فعلی اشتباه است.");return}
 let newHash=await hashPassword(newPass);
 users[index].passwordHash=newHash;
 saveUsers(users);
@@ -530,8 +532,99 @@ document.getElementById("oldPassword").value="";
 document.getElementById("newPassword").value="";
 document.getElementById("repeatPassword").value="";
 passwordMessage("رمز عبور با موفقیت تغییر کرد. از این پس با رمز جدید وارد شوید.");
+}catch(e){passwordMessage("تغییر رمز انجام نشد. لطفاً دوباره تلاش کنید.")}
+}
+
+/* تغییر نام کاربری */
+function openUsernameChange(){
+closePages();
+document.getElementById("oldUsername").value=currentUser;
+document.getElementById("newUsername").value="";
+document.getElementById("usernamePassword").value="";
+document.getElementById("usernameMessage").style.display="none";
+document.getElementById("usernamePage").style.display="block";
+document.body.style.overflow="hidden";
+}
+function usernameMessage(msg){
+let e=document.getElementById("usernameMessage");
+e.textContent=msg;e.style.display="block";
+}
+async function changeUsername(){
+let newName=document.getElementById("newUsername").value.trim().toLowerCase();
+let password=document.getElementById("usernamePassword").value;
+
+if(!newName||!password){
+usernameMessage("لطفاً نام جدید و رمز عبور فعلی را وارد کنید.");
+return;
+}
+if(!validUsername(newName)){
+usernameMessage("نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا زیرخط باشد.");
+return;
+}
+if(newName===currentUser){
+usernameMessage("نام جدید با نام فعلی یکسان است.");
+return;
+}
+
+try{
+let users=getUsers();
+let index=users.findIndex(x=>x.username===currentUser);
+if(index<0){
+usernameMessage("حساب کاربری پیدا نشد. دوباره وارد شوید.");
+return;
+}
+
+let passwordHash=await hashPassword(password);
+if(passwordHash!==users[index].passwordHash){
+usernameMessage("رمز عبور فعلی اشتباه است.");
+return;
+}
+
+if(users.some(x=>x.username.toLowerCase()===newName)){
+usernameMessage("این نام کاربری قبلاً استفاده شده است.");
+return;
+}
+
+let oldName=currentUser;
+let oldWalletKey=walletKey(oldName);
+let newWalletKey=walletKey(newName);
+let oldWallet=localStorage.getItem(oldWalletKey);
+
+if(!oldWallet){
+oldWallet=JSON.stringify(wallet);
+}
+
+if(localStorage.getItem(newWalletKey)!==null){
+usernameMessage("اطلاعاتی با این نام از قبل وجود دارد. نام دیگری انتخاب کنید.");
+return;
+}
+
+/* ذخیره کیف پول زیر نام جدید */
+localStorage.setItem(newWalletKey,oldWallet);
+
+/* تغییر نام در فهرست کاربران */
+users[index].username=newName;
+saveUsers(users);
+
+/* تغییر جلسه ورود */
+localStorage.setItem(SESSION_KEY,newName);
+
+/* به‌روزرسانی حساب جاری */
+currentUser=newName;
+document.getElementById("activeUsername").textContent=newName;
+
+/* حذف کیف پول با کلید قبلی */
+localStorage.removeItem(oldWalletKey);
+
+document.getElementById("newUsername").value="";
+document.getElementById("usernamePassword").value="";
+document.getElementById("oldUsername").value=newName;
+
+usernameMessage("نام کاربری با موفقیت تغییر کرد. موجودی و تاریخچه شما حفظ شده است.");
+render();
+
 }catch(e){
-passwordMessage("تغییر رمز انجام نشد. لطفاً دوباره تلاش کنید.");
+usernameMessage("تغییر نام انجام نشد. لطفاً دوباره تلاش کنید.");
 }
 }
 
