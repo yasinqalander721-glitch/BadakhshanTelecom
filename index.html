@@ -34,7 +34,7 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:#0876c9;co
 .package.selected{border:2px solid #0876c9;background:#f0f8ff}
 .package small{display:block;color:#718096;margin-top:6px}
 .price{color:#0876c9;font-weight:bold;margin-top:7px}
-#walletPage,#historyPage{display:none;position:fixed;inset:0;z-index:20;background:#f1f5f9;overflow:auto;padding-bottom:30px}
+#walletPage,#historyPage,#passwordPage{display:none;position:fixed;inset:0;z-index:20;background:#f1f5f9;overflow:auto;padding-bottom:30px}
 .pageHeader{background:linear-gradient(135deg,#0876c9,#123c78);color:white;padding:18px;border-radius:0 0 22px 22px;display:flex;align-items:center;justify-content:space-between}
 .pageHeader button{width:auto;margin:0;padding:10px 14px;background:white;color:#0876c9}
 .pageBalance{background:white;margin:16px;padding:20px;border-radius:16px;box-shadow:0 4px 14px #0000000c}
@@ -86,6 +86,7 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 
 <div class="panel">
 <span>حساب کاربری: <strong id="activeUsername"></strong></span>
+<button onclick="openPasswordChange()">🔐 تغییر رمز عبور</button>
 <button class="gray" onclick="logout()">خروج از حساب</button>
 </div>
 
@@ -171,6 +172,25 @@ footer{text-align:center;color:#718096;font-size:12px;padding:25px}
 <div class="pageHeader"><strong>📄 تاریخچه معاملات</strong><button onclick="closePages()">بازگشت به خانه</button></div>
 <div class="pageContent"><div class="panel"><div id="fullHistory"></div><button class="gray" onclick="clearHistory()">پاک‌کردن تاریخچه</button></div></div>
 </div>
+
+<div id="passwordPage">
+<div class="pageHeader"><strong>🔐 تغییر رمز عبور</strong><button onclick="closePages()">بازگشت</button></div>
+<div class="pageContent">
+<div class="panel">
+<h3 style="margin-top:0">تغییر رمز حساب</h3>
+<label>رمز عبور فعلی</label>
+<input id="oldPassword" type="password" autocomplete="current-password" placeholder="رمز فعلی را وارد کنید">
+<label>رمز عبور جدید</label>
+<input id="newPassword" type="password" autocomplete="new-password" placeholder="حداقل ۶ حرف">
+<label>تکرار رمز عبور جدید</label>
+<input id="repeatPassword" type="password" autocomplete="new-password" placeholder="رمز جدید را دوباره بنویسید">
+<button onclick="changePassword()">ذخیره رمز جدید</button>
+<div id="passwordMessage" class="result"></div>
+<p class="notice">رمز جدید باید حداقل ۶ حرف داشته باشد. این قابلیت آزمایشی است و اطلاعات حساب در مرورگر همین دستگاه ذخیره می‌شود.</p>
+</div>
+</div>
+</div>
+
 </div>
 
 <script>
@@ -222,6 +242,11 @@ return Array.isArray(a)?a:[];
 }catch(e){return []}
 }
 function saveUsers(a){localStorage.setItem(USERS_KEY,JSON.stringify(a))}
+async function hashPassword(password){
+if(!window.crypto||!crypto.subtle)throw new Error("مرورگر از رمزنگاری پشتیبانی نمی‌کند.");
+let buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(password));
+return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
 function setAuthMode(mode){
 authMode=mode;
 document.getElementById("loginTab").classList.toggle("active",mode==="login");
@@ -235,32 +260,27 @@ let e=document.getElementById("authMessage");
 e.textContent=msg;e.style.display="block";
 }
 function validUsername(u){return /^[a-zA-Z0-9_]{3,20}$/.test(u)}
-function submitAuth(){
+
+async function submitAuth(){
 let u=document.getElementById("authUser").value.trim().toLowerCase();
 let p=document.getElementById("authPass").value;
 if(!validUsername(u)){authMessage("نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا زیرخط باشد.");return}
 if(p.length<6){authMessage("رمز عبور باید حداقل ۶ حرف باشد.");return}
 let users=getUsers();
+try{
+let hash=await hashPassword(p);
 if(authMode==="register"){
 if(users.some(x=>x.username===u)){authMessage("این نام کاربری قبلاً ثبت شده است.");return}
-let passwordHash;
-try{
-if(!crypto.subtle){authMessage("مرورگر شما از ساخت رمز آزمایشی پشتیبانی نمی‌کند.");return}
-crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)).then(buf=>{
-passwordHash=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
-finishRegister(u,passwordHash);
-}).catch(()=>authMessage("ساخت حساب انجام نشد. دوباره تلاش کنید."));
-}catch(e){authMessage("ساخت حساب انجام نشد.");}
+finishRegister(u,hash);
 }else{
 let user=users.find(x=>x.username===u);
 if(!user){authMessage("این نام کاربری ثبت نشده است.");return}
-crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)).then(buf=>{
-let hash=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
 if(hash!==user.passwordHash){authMessage("رمز عبور درست نیست.");return}
 startSession(u);
-}).catch(()=>authMessage("ورود انجام نشد."));
 }
+}catch(e){authMessage("عملیات انجام نشد. لطفاً دوباره تلاش کنید.");}
 }
+
 function finishRegister(u,hash){
 let users=getUsers();
 if(users.some(x=>x.username===u)){authMessage("این نام کاربری قبلاً ثبت شده است.");return}
@@ -350,6 +370,7 @@ updateWalletAmounts();render();
 function closePages(){
 document.getElementById("walletPage").style.display="none";
 document.getElementById("historyPage").style.display="none";
+document.getElementById("passwordPage").style.display="none";
 document.body.style.overflow="";
 }
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
@@ -408,12 +429,17 @@ r.style.display="block";r.textContent="پرداخت آزمایشی ثبت شد. 
 function updateInternet(){
 let c=document.getElementById("inCountry").value;
 fillNetworks(c,"inNetwork");
-showPackages(currentType,document.querySelector(".tabs button.active"));
+showPackages(currentType,null);
 }
 function showPackages(type,button){
 currentType=type;selectedPackage=-1;
 document.querySelectorAll("#internetSection .tabs button").forEach(b=>b.classList.remove("active"));
 if(button)button.classList.add("active");
+else{
+let index={daily:0,weekly:1,monthly:2}[type];
+let tabs=document.querySelectorAll("#internetSection .tabs button");
+if(tabs[index])tabs[index].classList.add("active");
+}
 let c=document.getElementById("inCountry").value;
 let box=document.getElementById("packages");box.innerHTML="";
 packageData[c][type].forEach((p,i)=>{
@@ -447,6 +473,66 @@ render();
 }
 function openHistory(){
 document.getElementById("historyPage").style.display="block";render();
+}
+
+/* قابلیت تازه: تغییر رمز عبور */
+function openPasswordChange(){
+closePages();
+document.getElementById("oldPassword").value="";
+document.getElementById("newPassword").value="";
+document.getElementById("repeatPassword").value="";
+document.getElementById("passwordMessage").style.display="none";
+document.getElementById("passwordPage").style.display="block";
+document.body.style.overflow="hidden";
+}
+function passwordMessage(msg){
+let e=document.getElementById("passwordMessage");
+e.textContent=msg;
+e.style.display="block";
+}
+async function changePassword(){
+let oldPass=document.getElementById("oldPassword").value;
+let newPass=document.getElementById("newPassword").value;
+let repeatPass=document.getElementById("repeatPassword").value;
+
+if(!oldPass||!newPass||!repeatPass){
+passwordMessage("لطفاً هر سه کادر را پُر کنید.");
+return;
+}
+if(newPass.length<6){
+passwordMessage("رمز جدید باید حداقل ۶ حرف باشد.");
+return;
+}
+if(newPass!==repeatPass){
+passwordMessage("رمز جدید و تکرار آن یکسان نیست.");
+return;
+}
+if(oldPass===newPass){
+passwordMessage("رمز جدید باید با رمز فعلی متفاوت باشد.");
+return;
+}
+try{
+let users=getUsers();
+let index=users.findIndex(x=>x.username===currentUser);
+if(index<0){
+passwordMessage("حساب کاربری پیدا نشد. دوباره وارد شوید.");
+return;
+}
+let oldHash=await hashPassword(oldPass);
+if(oldHash!==users[index].passwordHash){
+passwordMessage("رمز عبور فعلی اشتباه است.");
+return;
+}
+let newHash=await hashPassword(newPass);
+users[index].passwordHash=newHash;
+saveUsers(users);
+document.getElementById("oldPassword").value="";
+document.getElementById("newPassword").value="";
+document.getElementById("repeatPassword").value="";
+passwordMessage("رمز عبور با موفقیت تغییر کرد. از این پس با رمز جدید وارد شوید.");
+}catch(e){
+passwordMessage("تغییر رمز انجام نشد. لطفاً دوباره تلاش کنید.");
+}
 }
 
 function initialize(){
